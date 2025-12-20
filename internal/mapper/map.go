@@ -7,26 +7,22 @@ import (
 	"strings"
 )
 
-type KeyValue struct {
-	Key   string
-	Value int
-}
-
-func Map(fileName string) ([]KeyValue, error) {
+func Map(fileName string) (map[string]int, error) {
 	file, err := os.Open(fileName)
 	if err != nil {
 		return nil, fmt.Errorf("error opening file: %w", err)
 	}
 	defer file.Close()
 
-	mpp := []KeyValue{}
+	mpp := make(map[string]int)
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanWords)
 
 	for scanner.Scan() {
 		word := strings.ToLower(strings.TrimSpace(scanner.Text()))
+		word = strings.Trim(word, ",.?`~'\"/\\[](){}:;")
 		if word != "" {
-			mpp = append(mpp, KeyValue{Key: word, Value: 1})
+			mpp[word]++
 		}
 
 	}
